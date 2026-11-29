@@ -11,6 +11,7 @@
  */
 import { chat } from '../03-token-context/chat.mjs';
 import { shouldCompact } from '../../agent/src/context/budget.ts';
+import { canUseSummary } from '../../agent/src/context/summary.ts';
 
 const systemMessage = {
   role: 'system',
@@ -108,17 +109,7 @@ missing：遗漏当前有效的用户要求、关键事实与依据、未完成�
     },
   ], 1024);
 
-  let verdict;
-  try {
-    verdict = JSON.parse(review.message.content);
-  } catch {
-    console.log('\n审查结果不是合法 JSON，保留原上下文。');
-  }
-
-  const passedReview = review.finishReason === 'stop'
-    && verdict?.uncertain === false
-    && Array.isArray(verdict.issues)
-    && verdict.issues.length === 0;
+  const passedReview = canUseSummary(summary, review);
 
   // 保留原 system 和当前问题。摘要通过内容审查后，还要用相同的输出预留重新算预算。
   const candidateMessages = [
@@ -130,7 +121,7 @@ missing：遗漏当前有效的用户要求、关键事实与依据、未完成�
   const accepted = passedReview && belowThreshold && smaller; // 审查通过、回到阈值以下且序列化文本缩短。
   const contextMessages = accepted ? candidateMessages : originalMessages;
   console.log('摘要采用条件', { passedReview, belowThreshold, smaller, accepted });
-  if (!passedReview) console.log('摘要审查意见', verdict ?? '审查结果不可用');
+  if (!passedReview) console.log('摘要审查返回的原文', review.message.content);
 
   console.log('\n原始聊天记录（包含当前问题）：', JSON.stringify(originalMessages, null, 2));
   console.log('实际使用的上下文（另带原 system）：', JSON.stringify(contextMessages, null, 2));
