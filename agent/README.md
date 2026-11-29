@@ -14,7 +14,7 @@
 
 ## 目录划分
 
-以下为目标结构。首个已实现的模块是上下文预算计算器。
+以下为目标结构。`context/` 已实现压缩阈值判断和候选摘要的审查结果校验。
 
 ```text
 agent/
@@ -75,6 +75,10 @@ Agent 使用 `deepseek-flash` 的 1,048,576 token 窗口，项目固定预留 1,
 公开函数返回 `boolean`。旧上下文沿用实测用量。新增部分逐条取消息正文的 UTF-8 字节数，除以 4 向上取整后累加。下一轮使用模型返回的实际用量更新基数。[Codex 文本估算源码](https://github.com/openai/codex/blob/0c5ccd18abda96efaed9e94e26ffe22def5e28ed/codex-rs/utils/string/src/truncate.rs#L71-L74)
 
 从仓库根目录运行 `npm --prefix agent test` 可离线验证。已有压缩示例使用 `node demos/07-context-compaction/index.mjs` 启动，需要 Node.js 24 和 `AGENT_API_KEY`。传入 `--compact` 可用短对话观察摘要和审查过程。
+
+## 已实现：摘要采用判断
+
+`canUseSummary(summary, review)` 接收摘要和审查的两次模型响应，返回布尔值。两次生成均正常结束、摘要正文非空、审查 JSON 明确给出 `uncertain: false` 和 `issues: []` 时返回 `true`。demo 随后检查新上下文是否缩短并回到预算阈值以下，再替换历史。[实现](src/context/summary.ts) · [测试](test/summary.test.mjs)
 
 ## 首版如何验证
 
