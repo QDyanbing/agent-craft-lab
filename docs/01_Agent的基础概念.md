@@ -58,6 +58,14 @@
 | OpenAI Responses                                    | `{"input":[{"role":"user","content":"你好"}]}`             |
 | Gemini generateContent                              | `{"contents":[{"role":"user","parts":[{"text":"你好"}]}]}` |
 
+## Responses API 是什么
+
+**Responses API** 是 OpenAI 以 `Response` 对象组织模型交互的接口。程序向 `POST /v1/responses` 提交模型名、输入和可选的工具定义。返回对象有自己的 `id`，以及一个 `output` 列表。程序按列表中各项的类型处理结果，比如展示 `message` 中的文字，或根据 `function_call` 中的函数名和参数执行自定义工具。[OpenAI 函数调用指南](https://developers.openai.com/api/docs/guides/function-calling)
+
+用这个接口查上海时间时，第一个 Response 可以包含查时间的函数调用。程序执行函数，把结果作为 `function_call_output` 提交，用 `call_id` 对应那次工具调用，并可用 `previous_response_id` 接续前一个 Response。第二个 Response 给出文字答复。这里产生了两个响应对象，用户仍只问了一轮。[OpenAI 会话状态指南](https://developers.openai.com/api/docs/guides/conversation-state)
+
+**本质：**以响应对象和带类型的输入输出项组织模型交互。
+
 ## role 是什么
 
 `role` 标明一条消息的来源，取值由接口规定。前文四家服务的消息角色按含义列在下面。
