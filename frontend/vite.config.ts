@@ -14,7 +14,7 @@ export default defineConfig({
   server: {
     port: 8000,
     proxy: {
-      '/api/questionnaires': process.env.QUESTIONNAIRE_API_TARGET ?? 'http://127.0.0.1:3000',
+      '/api': process.env.QUESTIONNAIRE_API_TARGET ?? 'http://127.0.0.1:3000',
     },
   },
 });
