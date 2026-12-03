@@ -3,6 +3,7 @@ import { Card, Empty, Flex, Form, Spin, Typography } from 'antd';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import AnswerItem from './components/AnswerItem';
+import ChatDrawer from './components/ChatDrawer';
 import useAnswer from './hooks/useAnswer';
 import styles from './index.module.less';
 import useDetail from './models/useDetail';
@@ -34,6 +35,7 @@ export default () => {
       {!questionnaire && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />}
       {questionnaire && (
         <>
+          <ChatDrawer key={`chat-${questionnaire.uuid}`} />
           <Flex vertical gap="small" component="header" className={styles.header}>
             <Typography.Title level={1}>{questionnaire.name}</Typography.Title>
             {questionnaire.description && (
