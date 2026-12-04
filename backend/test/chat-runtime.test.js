@@ -12,10 +12,10 @@ test('Agent 拒绝未通过审查的摘要并使用原始上下文继续回复',
   const decisions = [];
   const updates = [];
   const model = {
-    async complete(_messages, _signal, json) {
+    async complete(_messages, _signal, format) {
       return {
-        finishReason: 'stop',
-        message: { content: json ? '{"uncertain":true,"issues":[]}' : draftContent },
+        status: 'completed',
+        text: format === 'json' ? '{"uncertain":true,"issues":[]}' : draftContent,
       };
     },
     async *stream(messages) {

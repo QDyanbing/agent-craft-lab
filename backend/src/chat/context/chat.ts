@@ -101,6 +101,7 @@ interface CompactionInput {
   signal: AbortSignal;
 }
 
+/** 保留最近轮次，将更早的消息交给模型生成摘要，并请求一次 JSON 审查。 */
 export async function compactHistory({ context: { summary, history }, threshold, model,
   summaries, signal }: CompactionInput) {
   const retainedFrom = history.findIndex(({ role }, index) => role === 'USER' &&
@@ -119,7 +120,7 @@ export async function compactHistory({ context: { summary, history }, threshold,
     { role: 'user', content: input },
   ], signal);
   signal.throwIfAborted();
-  const content = generated.message.content?.trim();
+  const content = generated.text.trim();
   if (!content) return undefined;
 
   const candidate = summaries.create({ throughMessageNo: old.at(-1)!.messageNo, content });
@@ -130,7 +131,7 @@ export async function compactHistory({ context: { summary, history }, threshold,
     const reviewed = await model.complete([
       { role: 'system', content: '审查摘要是否保留关键事实、用户更正和未解决问题，是否存在新增错误。仅返回 JSON 对象 {"uncertain":false,"issues":[]}，有遗漏或错误则列入 issues。' },
       { role: 'user', content: JSON.stringify({ input, summary: content }) },
-    ], signal, true);
+    ], signal, 'json');
     accepted = canUseSummary(generated, reviewed) && !signal.aborted;
   } finally {
     accepted = summaries.review(candidate.uuid, accepted);
