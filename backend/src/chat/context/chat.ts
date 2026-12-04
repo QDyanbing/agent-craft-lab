@@ -29,6 +29,7 @@ export interface ChatContext {
 export interface ChatLimits {
   modelWindowTokens: number;
   replyMaxTokens: number;
+  modelMaxInputTokens?: number;
   inputBudgetOverride?: number;
 }
 
@@ -43,8 +44,12 @@ export interface SummaryStore {
   review(summaryUuid: string, accepted: boolean): boolean;
 }
 
-export function getChatBudget({ modelWindowTokens, replyMaxTokens, inputBudgetOverride }: ChatLimits) {
-  const modelInputBudget = modelWindowTokens - replyMaxTokens - safetyTokens;
+/** 在模型窗口内预留回复和安全余量，再按输入预算的 80% 计算压缩阈值。 */
+export function getChatBudget({ modelWindowTokens, replyMaxTokens, modelMaxInputTokens, inputBudgetOverride }: ChatLimits) {
+  const modelInputBudget = Math.min(modelWindowTokens - replyMaxTokens, modelMaxInputTokens ?? Infinity) - safetyTokens;
+  if (!Number.isSafeInteger(modelInputBudget) || modelInputBudget <= 0) {
+    throw new RangeError('Model context must leave room for input after reserving reply and safety tokens');
+  }
   const inputBudgetTokens = inputBudgetOverride && Number.isSafeInteger(inputBudgetOverride) && inputBudgetOverride > 0
     ? Math.min(inputBudgetOverride, modelInputBudget)
     : modelInputBudget;
