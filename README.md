@@ -492,9 +492,8 @@ docs/
   threat-model.md                 威胁模型与红队结果
   learning-review.md              决策、失败、迁移任务与复盘
 app/
-  api/                            FastAPI 接口
+  api/                            服务端接口、Agent Runtime、角色与工作流
   web/                            最小产品界面
-  agent/                          Runtime、角色与工作流
   tools/                          工具、Browser 与 MCP
   retrieval/                      RAG、Context 与 Memory
   policy/                         HITL、权限与安全

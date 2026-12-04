@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import * as budget from '../src/context/budget.ts';
+import { estimateAddedTokens, shouldCompact } from '../dist/chat/context/budget.js';
 
-const { shouldCompact } = budget;
 const threshold = 837_837;
 
-test('预算模块只公开 shouldCompact', () => {
-  assert.deepEqual(Object.keys(budget), ['shouldCompact']);
+test('调用方可以直接估算消息正文的 token 数', () => {
+  assert.equal(estimateAddedTokens([]), 0);
+  assert.equal(estimateAddedTokens([{ content: 'a' }, { content: '继续' }]), 3);
 });
 
 test('没有追加消息时，直接按上一轮用量判断边界', () => {

@@ -23,7 +23,7 @@ interface TextMessage {
  * 参考 Codex 的 approx_token_count，对每条新增消息的正文估算后累加。
  * https://github.com/openai/codex/blob/0c5ccd18abda96efaed9e94e26ffe22def5e28ed/codex-rs/utils/string/src/truncate.rs#L71-L74
  */
-function estimateAddedTokens(messages: readonly TextMessage[]): number {
+export function estimateAddedTokens(messages: readonly Pick<TextMessage, 'content'>[]): number {
   let addedTokens = 0;
   for (const message of messages) {
     /** 取输入正文的 UTF-8 字节数。 */

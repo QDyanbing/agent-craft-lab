@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { canUseSummary } from '../src/context/summary.ts';
+import { canUseSummary } from '../dist/chat/context/summary.js';
 
 const completion = (content, finishReason = 'stop') => ({ finishReason, message: { content } });
 const summary = completion('7 个账号中有 2 个在次日停用，依据为 D-02。');

@@ -1,7 +1,4 @@
-interface TextCompletion {
-  finishReason?: string;
-  message: { content?: string };
-}
+import type { TextCompletion } from '../models/chat.js';
 
 /** 按压缩 demo 的审查约定，判断摘要是否完整且已通过内容审查。 */
 export function canUseSummary(summary: TextCompletion, review: TextCompletion): boolean {
