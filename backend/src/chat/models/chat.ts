@@ -17,7 +17,8 @@ export type ReplyPartType = 'markdown' | 'reasoning';
 /** 流式回复由正文增量、推理增量和用量事件组成。 */
 export type ModelUpdate =
   | { type: 'delta'; partType: ReplyPartType; text: string }
-  | { type: 'usage'; totalTokens: number };
+  // totalTokens 是本次实测用量。contextTokens 可作为下一轮附加新消息前的用量基数。
+  | { type: 'usage'; totalTokens: number; contextTokens?: number };
 
 /** 启动时解析出的模型参数。流式回复和单次生成使用各自的输出预算。 */
 export interface ModelOptions {

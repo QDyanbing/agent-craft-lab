@@ -50,7 +50,7 @@ test('Agent 只在同一会话复用已保存回复的实测用量', async () =>
   const model = {
     async *stream() {
       yield { type: 'delta', partType: 'markdown', text: '回复' };
-      yield { type: 'usage', totalTokens: 310 };
+      yield { type: 'usage', totalTokens: 310, contextTokens: 310 };
     },
   };
   const agent = new ChatAgent(model, limits);

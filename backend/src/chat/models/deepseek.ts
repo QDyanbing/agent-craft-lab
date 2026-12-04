@@ -66,7 +66,10 @@ export class DeepSeek implements ChatModel {
 
     const totalTokens = event.usage?.total_tokens;
     if (typeof totalTokens === 'number' && Number.isSafeInteger(totalTokens) && totalTokens >= 0) {
-      yield { type: 'usage', totalTokens };
+      const details = event.usage?.completion_tokens_details;
+      // 推理和安全审查用量计入本次总量，下一轮回放正文时不会带上这部分。
+      const replayable = !details?.reasoning_tokens && !details?.safety_tokens;
+      yield { type: 'usage', totalTokens, ...(replayable && { contextTokens: totalTokens }) };
     }
   }
 
@@ -83,8 +86,12 @@ export class DeepSeek implements ChatModel {
       if (!payload) continue;
       if (payload === '[DONE]') return;
       const event = JSON.parse(payload) as Completion;
-      if (event.error) throw new Error('DeepSeek reported a stream error');
       yield* this.toUpdates(event);
+
+      const reason = event.choices?.[0]?.finish_reason;
+      if (event.error || (reason && this.toStatus(reason) === 'failed')) {
+        throw new Error('DeepSeek reported a stream error');
+      }
     }
     throw new Error('Incomplete DeepSeek stream');
   }

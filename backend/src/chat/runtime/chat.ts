@@ -96,12 +96,13 @@ export class ChatAgent {
 
     const reply = { markdown: '', reasoning: '' };
     let clipped = false;
-    let totalTokens: number | undefined;
+    let contextTokens: number | undefined;
     for await (const update of this.model.stream(assemble(context.summary, context.history), signal)) {
       signal.throwIfAborted();
       if (update.type === 'usage') {
-        totalTokens = update.totalTokens;
-        emit({ type: 'modelUsage', totalTokens });
+        // 本轮实测用量用于保存记录，可复用用量单独作为后续估算基数。
+        contextTokens = update.contextTokens;
+        emit({ type: 'modelUsage', totalTokens: update.totalTokens });
         continue;
       }
 
@@ -118,9 +119,9 @@ export class ChatAgent {
 
     signal.throwIfAborted();
     if (!reply.markdown.trim()) throw new Error('Empty model reply');
-    // Reuse provider counts only when the reply can be replayed as the same text.
-    if (totalTokens !== undefined && !reply.reasoning && !clipped) {
-      return { summaryUuid: context.summary?.uuid, tokens: totalTokens };
+    // 下一轮只回放正文。带推理或被本地长度上限裁剪的回复需要重新估算。
+    if (contextTokens !== undefined && !reply.reasoning && !clipped) {
+      return { summaryUuid: context.summary?.uuid, tokens: contextTokens };
     }
   }
 }
