@@ -6,7 +6,7 @@
  * 每次携带完整历史、打印实际请求，并用 SSE 输出真实模型响应。
  * 实测曾出现第二轮回复英文：用于观察指令遵循，不保证模型总能遵守层级。
  */
-import { chat } from '../03-token-context/chat.mjs';
+import { chat } from './chat.mjs';
 
 const systemMessage = {
   role: 'system',

@@ -6,7 +6,7 @@
  * 每次打印完整请求和真实 usage，使用 SSE 输出；缓存由 DeepSeek 自动管理。
  */
 import { setTimeout } from 'node:timers/promises';
-import { chat } from '../03-token-context/chat.mjs';
+import { chat } from './chat.mjs';
 
 const systemMessage = {
   role: 'system',

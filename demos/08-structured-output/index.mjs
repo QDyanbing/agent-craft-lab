@@ -5,7 +5,7 @@
  * 3. 用固定反例观察：合法 JSON 也会被字段校验拒绝。
  * 两次请求均使用 SSE，打印完整请求；业务规则和资料均为教学示例。
  */
-import { chat } from '../03-token-context/chat.mjs';
+import { chat } from './chat.mjs';
 
 // 只校验本例的三个字段，不是通用 JSON Schema 校验器，也不验证业务事实。
 function validateResult(value) {

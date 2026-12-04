@@ -5,7 +5,7 @@
  * 3. 切换到离职账号控制项：保留对话历史，加入新的业务资料再追问。
  * 业务资料使用内置示例；每次打印完整请求，使用 SSE 输出真实模型响应。
  */
-import { chat } from '../03-token-context/chat.mjs';
+import { chat } from './chat.mjs';
 
 // 固定的任务要求放在 system，每次请求都携带。
 const systemMessage = {

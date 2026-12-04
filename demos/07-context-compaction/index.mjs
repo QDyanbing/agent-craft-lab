@@ -9,9 +9,9 @@
  * 追问发送前检查预算；达到阈值自动生成摘要，也可用 --compact 主动演示。原始记录保留在内存中。
  * 规则和记录均为教学示例；所有请求打印完整 messages 并使用 SSE。
  */
-import { chat } from '../03-token-context/chat.mjs';
-import { shouldCompact } from '../../agent/src/context/budget.ts';
-import { canUseSummary } from '../../agent/src/context/summary.ts';
+import { Buffer } from 'node:buffer';
+import { chat } from './chat.mjs';
+import { canUseSummary, shouldCompact } from './context.mjs';
 
 const systemMessage = {
   role: 'system',
@@ -51,7 +51,7 @@ const correction = {
 const secondMessages = [...firstMessages, first.message, correction];
 const second = await chat('第二次请求：用户更正事实，更新判断', secondMessages, 512);
 
-// 原始历史仍留在工程侧；摘要只替换后续请求携带的历史，不覆盖原记录。
+// 示例保留原始历史。摘要用于组装后续模型请求。
 const history = [...secondMessages.slice(1), second.message];
 const oldMessages = history.map((message, index) => ({ id: `M${index + 1}`, ...message }));
 
