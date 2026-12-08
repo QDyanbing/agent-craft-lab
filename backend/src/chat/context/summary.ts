@@ -1,5 +1,16 @@
 import type { ModelCompletion } from '../models/chat.js';
 
+/** 压缩生成的摘要正文及其覆盖的最后一条消息。 */
+export interface SummaryDraft {
+  throughMessageNo: number;
+  content: string;
+}
+
+/** 已保存的对话摘要。 */
+export interface ChatSummary extends SummaryDraft {
+  uuid: string;
+}
+
 /** 按压缩 demo 的审查约定，判断摘要是否完整且已通过内容审查。 */
 export function canUseSummary(summary: ModelCompletion, review: ModelCompletion): boolean {
   /** 即使截断处恰好形成完整句子或合法 JSON，也要检查两次生成的结束原因。 */
