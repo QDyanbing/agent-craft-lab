@@ -61,7 +61,7 @@ export class ContextStack {
     return this.messages;
   }
 
-  private addUserMessage(content: string): void {
+  addUserMessage(content: string): void {
     this.messages.push({ role: 'user', content });
   }
 

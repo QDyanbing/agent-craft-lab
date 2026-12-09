@@ -1,9 +1,27 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createContext } from '../dist/chat/context/create-context.js';
 import { ChatAgent } from '../dist/chat/runtime/chat.js';
 
 const limits = { modelWindowTokens: 10000, replyMaxTokens: 1024, inputBudgetOverride: 1000 };
 const message = (messageNo, role, content) => ({ messageNo, role, content: [{ type: 'text', content }] });
+
+test('聊天、生成摘要和审查按相同顺序添加摘要和历史，审查另附候选摘要', () => {
+  const history = [message(2, 'USER', '新问题'), message(3, 'ASSISTANT', '回复')];
+  const summary = { uuid: 's', throughMessageNo: 1, content: '上次摘要' };
+  const expected = [
+    { role: 'assistant', content: '历史对话摘要\n上次摘要' },
+    { role: 'user', content: '新问题' },
+    { role: 'assistant', content: '回复' },
+  ];
+  const chat = createContext({ type: 'chat', history, summary });
+  const draft = createContext({ type: 'summary', history, summary });
+  const review = createContext({ type: 'review', history, summary, candidate: '候选文本' });
+  assert.deepEqual(chat.slice(1), expected);
+  assert.deepEqual(draft.slice(1), expected);
+  assert.deepEqual(review.slice(1), [...expected, { role: 'user', content: '待审查的候选摘要\n候选文本' }]);
+  assert.notEqual(draft[0].content, review[0].content);
+});
 
 test('Agent 拒绝未通过审查的摘要并使用原始上下文继续回复', async () => {
   const draftContent = '之前讨论了聊天历史。';
