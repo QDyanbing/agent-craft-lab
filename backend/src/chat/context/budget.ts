@@ -34,13 +34,16 @@ export function estimateAddedTokens(messages: readonly Pick<TextMessage, 'conten
   return addedTokens;
 }
 
-/** 采用百分比触发方案，阈值由上方 compactThreshold 预先算出。 */
-export function shouldCompact(previousTokens: number, appendedMessages: readonly TextMessage[]): boolean {
+/** 上次实测用量加上尚未计入的消息，同时供窗口展示和压缩判断使用。 */
+export function measureContext(previousTokens: number, appendedMessages: readonly Pick<TextMessage, 'content'>[],
+  threshold = compactThreshold) {
   if (!Number.isSafeInteger(previousTokens) || previousTokens < 0) {
     throw new RangeError('previousTokens must be a non-negative safe integer');
   }
-  /** 已保留的上一轮用量只加本轮新增消息。 */
-  const totalTokens = previousTokens + estimateAddedTokens(appendedMessages);
-  /** 本项目的触发边界：追加后总量达到 837,837 tokens 即返回 true。 */
-  return totalTokens >= compactThreshold;
+  const usedTokens = previousTokens + estimateAddedTokens(appendedMessages);
+  return { usedTokens, shouldCompact: usedTokens >= threshold };
+}
+
+export function shouldCompact(previousTokens: number, appendedMessages: readonly TextMessage[]): boolean {
+  return measureContext(previousTokens, appendedMessages).shouldCompact;
 }
